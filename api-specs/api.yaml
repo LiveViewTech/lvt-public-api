@@ -1038,8 +1038,8 @@ paths:
       summary: Resolve several events
       description: >-
         Resolve up to 100 events in one call. This is how to close events through the API. The
-        resolution and category IDs to send are listed in
-        [Alert resolution IDs](https://github.com/LiveViewTech/lvt-public-api/blob/master/examples/alert-resolution/README.md). Each item is handled
+        resolution category and incident category IDs to send are listed in
+        [Alert resolution category and incident category IDs](https://github.com/LiveViewTech/lvt-public-api/blob/master/examples/alert-resolution/README.md). Each item is handled
         on its own, in order, and the response has one result per item in the same order, so an item
         that fails does not stop the others. The call returns 200 whenever the request is well formed;
         read the `status` of each result. An event can be resolved once. Sending an item again with
@@ -1671,8 +1671,8 @@ components:
           format: uuid
           description: >-
             How the event was resolved. Must be an ID from the
-            [resolutions list](https://github.com/LiveViewTech/lvt-public-api/blob/master/examples/alert-resolution/README.md#resolutions). Any other ID, including an account's custom
-            resolution, is rejected.
+            [resolution categories list](https://github.com/LiveViewTech/lvt-public-api/blob/master/examples/alert-resolution/README.md#resolution-categories). Any other ID, including an account's custom
+            resolution category, is rejected.
         resolutionTime:
           type: string
           format: date-time
@@ -1684,7 +1684,17 @@ components:
           description: >-
             What caused the event. Must be an ID from the
             [incident categories list](https://github.com/LiveViewTech/lvt-public-api/blob/master/examples/alert-resolution/README.md#incident-categories). Any other ID, including an account's
-            custom category, is rejected.
+            custom incident category, is rejected.
+        resolutionId:
+          type: string
+          format: uuid
+          deprecated: true
+          description: Deprecated alias of `resolutionCategoryId`. The current name wins when both are sent.
+        alertCategory:
+          type: string
+          format: uuid
+          deprecated: true
+          description: Deprecated alias of `incidentCategoryId`. The current name wins when both are sent.
         note:
           type: string
           nullable: true
