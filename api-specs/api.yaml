@@ -1043,7 +1043,7 @@ paths:
         on its own, in order, and the response has one result per item in the same order, so an item
         that fails does not stop the others. The call returns 200 whenever the request is well formed;
         read the `status` of each result. An event can be resolved once. Sending an item again with
-        the same resolutionId and resolutionTime from the same client is safe and returns 200, so
+        the same resolutionCategoryId and resolutionTime from the same client is safe and returns 200, so
         resend an item whose result is 500, or the whole request after a timeout, until every item is
         200 or 409. Do not resend an item whose result is 409, 400 or 404. A repeat of an item that
         has a `note` also sends the `noteAdded` webhook again, so you can receive a second
@@ -1658,15 +1658,15 @@ components:
       type: object
       required:
         - eventId
-        - resolutionId
+        - resolutionCategoryId
         - resolutionTime
-        - alertCategory
+        - incidentCategoryId
       properties:
         eventId:
           type: string
           format: uuid
           description: The event to resolve.
-        resolutionId:
+        resolutionCategoryId:
           type: string
           format: uuid
           description: >-
@@ -1678,7 +1678,7 @@ components:
           format: date-time
           example: 2023-01-01T12:00:00.000Z
           description: When the event was resolved. Must use the T separator.
-        alertCategory:
+        incidentCategoryId:
           type: string
           format: uuid
           description: >-
