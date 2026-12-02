@@ -1685,16 +1685,6 @@ components:
             What caused the event. Must be an ID from the
             [incident categories list](https://github.com/LiveViewTech/lvt-public-api/blob/master/examples/alert-resolution/README.md#incident-categories). Any other ID, including an account's
             custom incident category, is rejected.
-        resolutionId:
-          type: string
-          format: uuid
-          deprecated: true
-          description: Deprecated alias of `resolutionCategoryId`. The current name wins when both are sent.
-        alertCategory:
-          type: string
-          format: uuid
-          deprecated: true
-          description: Deprecated alias of `incidentCategoryId`. The current name wins when both are sent.
         note:
           type: string
           nullable: true
