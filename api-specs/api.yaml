@@ -693,6 +693,12 @@ paths:
                     streamId: '96129d6f-7143-45d7-a8ea-3081a11fc4b5'
                     refreshInterval: 10000
                     streamingUrl: string
+                rtsps:
+                  value:
+                    protocol: 'rtsps'
+                    streamId: '96129d6f-7143-45d7-a8ea-3081a11fc4b5'
+                    refreshInterval: 10000
+                    streamingUrl: string
                 webrtc:
                   value:
                     protocol: 'webrtc'
@@ -1661,6 +1667,7 @@ components:
                 enum:
                   - webrtc
                   - rtsp
+                  - rtsps
 
     updateLiveUnitLight:
       content:
@@ -2107,6 +2114,7 @@ components:
           enum:
             - 'webrtc'
             - 'rtsp'
+            - 'rtsps'
 
     streamProtocols:
       allOf:
@@ -2122,11 +2130,13 @@ components:
     streamDataPoly:
       oneOf:
         - $ref: '#/components/schemas/streamDataRtsp'
+        - $ref: '#/components/schemas/streamDataRtsps'
         - $ref: '#/components/schemas/streamDataWebrtc'
       discriminator:
         propertyName: protocol
         mapping:
           rtsp: '#/components/schemas/streamDataRtsp'
+          rtsps: '#/components/schemas/streamDataRtsps'
           webrtc: '#/components/schemas/streamDataWebrtc'
 
     streamDataRtsp:
@@ -2143,6 +2153,26 @@ components:
         streamingUrl:
           type: string
           description: rtsp url to access the stream
+          format: uri
+        streamId:
+          type: string
+          description: Identifier for the current stream
+          format: uuid
+
+    streamDataRtsps:
+      type: object
+      properties:
+        protocol:
+          type: string
+          description: A short name for the streaming protocol
+          example: 'rtsps'
+        refreshInterval:
+          type: integer
+          description: Interval in milliseconds in which the /stream/{streamId}:checkIn request should be called
+          format: int32
+        streamingUrl:
+          type: string
+          description: Secure (TLS) rtsps url to access the stream
           format: uri
         streamId:
           type: string

@@ -90,6 +90,7 @@ This request will start a stream internally and respond with a `200` status code
 
 ```json
 {
+  "protocol": "rtsp",
   "refreshInterval": 10000,
   "streamingUrl": "rtsp://streaming.url.com/rtplive/1234.stream",
   "streamId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
@@ -99,10 +100,36 @@ This request will start a stream internally and respond with a `200` status code
 The `streamingUrl` can then be provided to a player to start a stream. **The stream will automatically timeout after a certain period of time.** This can be prevented by checking
 in to the stream using the `streamId` provided in the response.
 
-#### Refreshing a stream
+### Streaming rtsps
+#### Starting a stream
 
-The `refreshInterval` returned from a successful start stream response is the recommended interval in milliseconds for users to check into the stream. A check in request for the
-above example would be as follows:
+To start a secure (TLS) RTSPS stream, make the following request:
+
+```shell
+curl --request POST \
+ --url https://api.lvt.com/v1/cameras/CAMERA_ID/streams \
+ --header 'accept: application/json' \
+ --header 'authorization: Bearer YOUR_ACCESS_TOKEN_HERE'
+ --data '{ "protocol": "rtsps" }'
+```
+This request will start a stream internally and respond with a `200` status code and a body that looks something like this:
+
+```json
+{
+  "protocol": "rtsps",
+  "refreshInterval": 10000,
+  "streamingUrl": "rtsps://streaming.url.com/rtplive/1234.stream",
+  "streamId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+}
+```
+
+The `streamingUrl` can then be provided to a player to start a stream. **The stream will automatically timeout after a certain period of time.** This can be prevented by checking
+in to the stream using the `streamId` provided in the response.
+
+### Refreshing a stream
+
+The `refreshInterval` returned from a successful start stream response is the recommended interval in milliseconds for users to check into the stream. This applies to both RTSP
+and RTSPS streams. A check in request for the above example would be as follows:
 
 ```shell
 curl --request POST \
@@ -116,7 +143,7 @@ A successful check in will respond with a `204` status code and no body. This me
 
 &#42; The actual timeout duration is longer than the recommended refresh interval so one or two missed check ins will not immediately drop the stream.
 
-#### Ending a stream
+### Ending a stream
 
 This API provides a `DELETE /streams/STREAM_ID` to check out of a stream, thus indicating that the API user is no longer viewing the stream. This behavior is not much different
 from
