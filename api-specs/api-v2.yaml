@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: LVT API v2
+  description: >
+    Version 2 of the routes listed here. Every other route, including the camera position,
+    protocol and stream routes, is on v1 (see api.yaml) and takes the same camera ids.
+  version: 2.0.0
+servers:
+  - url: 'https://api.lvt.com/v2'
+    description: Production
+security:
+  - OAuth2: [ ]
+tags:
+  - name: Cameras
+    description: Operations on cameras
+  - name: LiveUnits
+    description: Operations on LiveUnits
+
+paths:
+  /liveUnits/{liveUnitId}/cameras:
+    get:
+      operationId: GetLiveUnitCamerasV2
+      security:
+        - OAuth2: [ account.cameras.manage ]
+      tags:
+        - LiveUnits
+      summary: List of user accessible cameras hosted by the given liveUnit.
+      description: >
+        Same as v1, except each camera reports its capabilities per axis, and multi-sensor
+        (surround) cameras are always listed.
+      parameters:
+        - name: liveUnitId
+          in: path
+          description: Filter results by liveUnitId.
+          required: true
+          schema:
+            type: string
+        - $ref: './api.yaml#/components/parameters/count'
+        - $ref: './api.yaml#/components/parameters/cursor'
+      responses:
+        '200':
+          description: A list of cameras.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/cameras'
+        '400':
+          $ref: './api.yaml#/components/responses/400'
+        '403':
+          $ref: './api.yaml#/components/responses/403'
+        '404':
+          $ref: './api.yaml#/components/responses/404'
+        '500':
+          $ref: './api.yaml#/components/responses/500'
+        default:
+          $ref: './api.yaml#/components/responses/defaultError'
+
+  /cameras/{cameraId}:
+    parameters:
+      - name: cameraId
+        in: path
+        description: Identifier of the camera to operate on.
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: GetLiveUnitCameraV2
+      security:
+        - OAuth2: [ account.cameras.manage ]
+      tags:
+        - Cameras
+      summary: Details of selected camera.
+      description: >
+        Same as v1, except the camera reports its capabilities per axis, and multi-sensor
+        (surround) cameras are always returned.
+      responses:
+        '200':
+          description: A camera instance.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/camera'
+        '400':
+          $ref: './api.yaml#/components/responses/400'
+        '403':
+          $ref: './api.yaml#/components/responses/403'
+        '404':
+          $ref: './api.yaml#/components/responses/404'
+        default:
+          $ref: './api.yaml#/components/responses/defaultError'
+
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://api.lvt.com/oauth2/v1/token
+          scopes:
+            account.cameras.manage: Edit a cameras data
+  schemas:
+    camera:
+      type: object
+      required:
+        - id
+        - liveUnitId
+        - placement
+        - mountPosition
+        - thermal
+        - name
+        - viewType
+        - streamSlot
+        - capabilities
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Id of the camera
+        liveUnitId:
+          type: string
+          format: uuid
+          description: The live unit hosting this camera
+        placement:
+          $ref: './api.yaml#/components/schemas/placement'
+        serialNumber:
+          type: string
+          description: Serial number of the camera
+          example: LVT0000001
+          deprecated: true
+        manufacturer:
+          type: string
+          description: Manufacturer of the camera
+          example: Axis
+          deprecated: true
+        model:
+          type: string
+          description: Model of the camera
+          example: Q6135-LE
+          deprecated: true
+        mountPosition:
+          $ref: './api.yaml#/components/schemas/cameraMountPosition'
+        name:
+          type: string
+          description: Name of the camera
+          example: Primary
+        thermal:
+          type: boolean
+          description: If the camera streams thermal video
+        viewType:
+          type: string
+          description: View type of the camera
+          enum:
+            - single
+            - panoramic
+            - quadView
+            - multi
+        streamSlot:
+          type: integer
+          description: The slot of the stream on any given camera. For all single stream cameras, this will be 1. Multi-Sensor Panoramic cameras have 4 stream slots.
+          minimum: 1
+          maximum: 4
+        capabilities:
+          $ref: '#/components/schemas/cameraCapabilities'
+
+    cameraCapabilities:
+      type: object
+      description: >
+        The axes the camera can be moved on with the v1 /cameras/{cameraId}/position routes.
+        A camera paired with another at the same position (for example optical and thermal)
+        reports the axes of the pair.
+      required:
+        - pan
+        - tilt
+        - zoom
+        - focus
+      properties:
+        pan:
+          type: boolean
+          description: If the camera can pan
+        tilt:
+          type: boolean
+          description: If the camera can tilt
+        zoom:
+          type: boolean
+          description: If the camera can zoom
+        focus:
+          type: boolean
+          description: If the camera can focus
+
+    cameras:
+      allOf:
+        - $ref: './api.yaml#/components/schemas/paginated'
+        - type: object
+          required:
+            - items
+          properties:
+            items:
+              type: array
+              maxItems: 100
+              items:
+                $ref: '#/components/schemas/camera'

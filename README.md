@@ -14,7 +14,7 @@ LiveView Technologies turns your video and data into Intelligence that enables y
 
 # Quick Start
 
-API endpoints are documented in detail in the [API Specification](./api-specs/api.yaml)
+API endpoints are documented in detail in the [API Specification](./api-specs/api.yaml). The routes that have a v2 are documented in the [v2 API Specification](./api-specs/api-v2.yaml).
 
 ## Authenticating
 
